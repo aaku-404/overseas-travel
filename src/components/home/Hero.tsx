@@ -122,7 +122,7 @@ export default function Hero() {
 
           <div className="relative aspect-[4/5] max-h-[520px] overflow-hidden rounded-3xl border border-white/20 shadow-2xl shadow-black/30">
             <Image
-              src="/images/everest-base-camp.jpg"
+              src="/images/hero-section-card-image.jpg"
               alt="Snow-covered Himalayan peaks surrounding a mountain trekking route"
               fill
               sizes="(min-width: 1024px) 40vw, 0px"

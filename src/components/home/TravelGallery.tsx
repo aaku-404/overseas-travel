@@ -4,31 +4,31 @@ import { ArrowUpRight } from "lucide-react";
 
 const galleryImages = [
   {
-    src: "/images/himalayan-gallery-1.jpg",
+    src: "/images/TravelGallery-1.jpg",
     alt: "Himalayan mountain landscape",
     title: "Mountain Landscapes",
     size: "large",
   },
   {
-    src: "/images/himalayan-gallery-2.jpg",
+    src: "/images/TravelGallery-2.jpg",
     alt: "A trekking trail through the mountains",
     title: "Mountain Trails",
     size: "normal",
   },
   {
-    src: "/images/himalayan-gallery-3.jpg",
+    src: "/images/TravelGallery-3.jpg",
     alt: "Traditional architecture in a Himalayan region",
     title: "Local Culture",
     size: "normal",
   },
   {
-    src: "/images/himalayan-gallery-4.jpg",
+    src: "/images/TravelGallery-4.jpg",
     alt: "A Himalayan mountain valley",
     title: "Untouched Nature",
     size: "normal",
   },
   {
-    src: "/images/himalayan-gallery-5.jpg",
+    src: "/images/TravelGallery-5.jpg",
     alt: "A scenic view of the Himalayas",
     title: "Unforgettable Views",
     size: "normal",

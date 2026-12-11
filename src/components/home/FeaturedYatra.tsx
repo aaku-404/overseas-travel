@@ -33,7 +33,7 @@ export default function FeaturedYatra() {
         <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:items-center">
           <div className="relative min-h-[300px] overflow-hidden rounded-2xl border border-white/10 sm:min-h-[420px]">
             <Image
-              src="/images/kailash-mansarovar.jpg"
+              src="/images/FeaturedYatra-Card-Image.jpg"
               alt="Mount Kailash and the surrounding Himalayan landscape"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
