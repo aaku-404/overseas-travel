@@ -1,37 +1,40 @@
 
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock3, MapPin, MessageCircle } from "lucide-react";
 import type { Tour } from "@/data/tours";
+import { translate, translateCategory } from "@/data/messages";
+import TourPrice from "@/components/tours/TourPrice";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { useLocale } from "@/components/LocaleProvider";
 
 type TourCardProps = {
   tour: Tour;
+  priority?: boolean;
 };
 
-export default function TourCard({ tour }: TourCardProps) {
-  const message = `Hello, I am interested in ${tour.title}. Please share the itinerary, available dates and current price.`;
-
-  // const whatsappUrl = `https://wa.me/9779812117278?text=${encodeURIComponent(message)}`;
-
+export default function TourCard({ tour, priority = false }: TourCardProps) {
+  const locale = useLocale();
   return (
     <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
       <Link
         href={`/tours/${tour.slug}`}
         className="relative block aspect-[4/3] overflow-hidden bg-slate-200"
-        aria-label={`View ${tour.title}`}
+        aria-label={`${translate(locale, "details")}: ${tour.title}`}
       >
         <Image
           src={tour.image || "/images/kailash-mansarovar.jpg"}
           alt={tour.title}
-          loading="eager"
+          loading={priority ? "eager" : "lazy"}
           fill
-          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
+          sizes="(max-width: 639px) 86vw, (max-width: 1023px) 47vw, 32vw"
           className="object-cover transition duration-500 group-hover:scale-105"
         />
 
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-navy shadow-sm">
-          {tour.category}
+          {translateCategory(locale, tour.category)}
         </span>
       </Link>
 
@@ -55,8 +58,15 @@ export default function TourCard({ tour }: TourCardProps) {
         </div>
 
         <div className="mt-5">
-          <p className="text-xs text-slate-500">Package pricing</p>
-          <p className="mt-1 font-bold text-navy">{tour.priceLabel}</p>
+          <p className="text-xs text-slate-500">
+            {translate(locale, "pricePackage")}
+          </p>
+          <TourPrice
+            amount={tour.priceAmount}
+            fallback={translate(locale, "requestPrice")}
+            showNote
+            className="mt-1 block font-bold text-navy"
+          />
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-2">
@@ -64,7 +74,7 @@ export default function TourCard({ tour }: TourCardProps) {
             href={`/tours/${tour.slug}`}
             className="inline-flex items-center justify-center gap-1 rounded-lg bg-navy px-3 py-3 text-sm font-semibold !text-white transition hover:bg-navy-light"
           >
-            Details
+            {translate(locale, "details")}
             <ArrowRight className="size-4" />
           </Link>
 
@@ -77,7 +87,7 @@ export default function TourCard({ tour }: TourCardProps) {
             className="inline-flex items-center justify-center gap-1 rounded-lg bg-coral px-3 py-3 text-sm font-semibold !text-white transition hover:opacity-90"
           >
             <MessageCircle className="size-4" />
-            Enquire on WhatsApp
+            {translate(locale, "enquire")} on WhatsApp
           </a>
         </div>
       </div>

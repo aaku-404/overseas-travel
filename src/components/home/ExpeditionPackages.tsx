@@ -1,26 +1,25 @@
 
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Mountain, MessageCircle } from "lucide-react";
 
-import { createClient } from "@/lib/supabase/server";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { tours } from "@/data/tours";
+import TourPrice from "@/components/tours/TourPrice";
+import { translate, translateCategory } from "@/data/messages";
+import { useLocale } from "@/components/LocaleProvider";
 
-export default async function ExpeditionPackages() {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("tours")
-    .select("slug, title, destination, duration, category, price_label")
-    .eq("is_published", true)
-    .in("category", ["Trekking", "Pilgrimage", "Expedition"])
-    .order("created_at", { ascending: false })
-    .limit(6);
-
-  if (error) {
-    console.error("Failed to fetch expeditions:", error.message);
-  }
-
-  const expeditions = data ?? [];
+export default function ExpeditionPackages() {
+  const locale = useLocale();
+  const expeditions = [...tours]
+    .reverse()
+    .filter(
+      (tour) =>
+        tour.published &&
+        ["Trekking", "Pilgrimage", "Expedition"].includes(tour.category),
+    )
+    .slice(0, 6);
 
   return (
     <section className="bg-white py-20 sm:py-24">
@@ -28,16 +27,15 @@ export default async function ExpeditionPackages() {
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-coral">
-              Adventure awaits
+              {translate(locale, "packagesEyebrow")}
             </p>
 
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-              Himalayan Expeditions
+              {translate(locale, "catalogTitle")}
             </h2>
 
             <p className="mt-4 leading-7 text-slate-600">
-              Compare our featured mountain journeys and contact our team for
-              confirmed itineraries, departure dates, inclusions, and pricing.
+              {translate(locale, "catalogDescription")}
             </p>
           </div>
 
@@ -45,18 +43,18 @@ export default async function ExpeditionPackages() {
             href="/tours"
             className="inline-flex items-center gap-2 font-semibold text-navy transition hover:text-coral"
           >
-            View all tours <ArrowRight className="size-4" />
+            {translate(locale, "viewAllTours")} <ArrowRight className="size-4" />
           </Link>
         </div>
 
         {expeditions.length > 0 ? (
           <div className="mt-10 overflow-hidden rounded-2xl border border-slate-200">
             <div className="hidden grid-cols-[1.6fr_1fr_1fr_1fr_auto] gap-4 bg-navy px-6 py-4 text-xs font-bold uppercase tracking-wider text-white md:grid">
-              <span>Expedition</span>
-              <span>Region</span>
-              <span>Duration</span>
-              <span>Package price</span>
-              <span>Enquire</span>
+              <span>{translateCategory(locale, "Expedition")}</span>
+              <span>{translate(locale, "region")}</span>
+              <span>{translate(locale, "duration")}</span>
+              <span>{translate(locale, "pricePackage")}</span>
+              <span>{translate(locale, "enquire")}</span>
             </div>
 
             {expeditions.map((expedition, index) => (
@@ -75,7 +73,7 @@ export default async function ExpeditionPackages() {
 
                   <div>
                     <p className="text-xs font-medium text-coral md:hidden">
-                      Expedition
+                      {translateCategory(locale, "Expedition")}
                     </p>
                     <h3 className="font-bold text-navy">
                       {expedition.title}
@@ -85,7 +83,7 @@ export default async function ExpeditionPackages() {
 
                 <div>
                   <p className="text-xs font-medium text-slate-400 md:hidden">
-                    Region
+                    {translate(locale, "region")}
                   </p>
                   <p className="text-sm text-slate-600">
                     {expedition.destination}
@@ -94,7 +92,7 @@ export default async function ExpeditionPackages() {
 
                 <div>
                   <p className="text-xs font-medium text-slate-400 md:hidden">
-                    Duration
+                    {translate(locale, "duration")}
                   </p>
                   <p className="text-sm text-slate-600">
                     {expedition.duration || "To be confirmed"}
@@ -103,10 +101,13 @@ export default async function ExpeditionPackages() {
 
                 <div>
                   <p className="text-xs font-medium text-slate-400 md:hidden">
-                    Package price
+                    {translate(locale, "pricePackage")}
                   </p>
                   <p className="font-bold text-navy">
-                    {expedition.price_label || "Contact for price"}
+                    <TourPrice
+                      amount={expedition.priceAmount}
+                      fallback={translate(locale, "requestPrice")}
+                    />
                   </p>
                 </div>
 
@@ -116,11 +117,11 @@ export default async function ExpeditionPackages() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Enquire about ${expedition.title} on WhatsApp`}
+                  aria-label={`${translate(locale, "enquire")} about ${expedition.title} on WhatsApp`}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-coral px-4 py-3 text-sm font-semibold !text-white transition hover:bg-rose-500"
                 >
                   <MessageCircle className="size-4" />
-                  Enquire
+                  {translate(locale, "enquire")}
                 </a>
               </div>
             ))}

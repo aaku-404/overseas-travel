@@ -4,9 +4,12 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
-
+import { tours } from "@/data/tours";
+import { translate } from "@/data/messages";
+import { useLocale } from "@/components/LocaleProvider";
 
 export default function ContactForm() {
+    const locale = useLocale();
     const [error, setError] = useState("");
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -25,7 +28,7 @@ export default function ContactForm() {
         const message = String(formData.get("message") ?? "").trim();
 
         if (!name || !phone || !tour) {
-            setError("Please enter your name, phone number, and tour interest.");
+            setError(translate(locale, "requiredError"));
             return;
         }
 
@@ -58,12 +61,11 @@ export default function ContactForm() {
                 </div>
 
                 <h2 className="mt-4 text-2xl font-bold text-navy">
-                    Plan Your Journey
+                    {translate(locale, "formPlanTitle")}
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-slate-600">
-                    Share a few details and continue the conversation with our team
-                    through WhatsApp.
+                    {translate(locale, "formDescription")}
                 </p>
             </div>
 
@@ -73,7 +75,7 @@ export default function ContactForm() {
                         htmlFor="name"
                         className="mb-2 block text-sm font-semibold text-navy"
                     >
-                        Full name *
+                        {translate(locale, "fullName")} *
                     </label>
                     <input
                         id="name"
@@ -81,7 +83,7 @@ export default function ContactForm() {
                         required
                         maxLength={100}
                         autoComplete="name"
-                        placeholder="Your name"
+                        placeholder={translate(locale, "fullName")}
                         className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-coral focus:ring-2 focus:ring-coral/15"
                     />
                 </div>
@@ -91,7 +93,7 @@ export default function ContactForm() {
                         htmlFor="phone"
                         className="mb-2 block text-sm font-semibold text-navy"
                     >
-                        Phone number *
+                        {translate(locale, "phoneNumber")} *
                     </label>
                     <input
                         id="phone"
@@ -100,7 +102,7 @@ export default function ContactForm() {
                         required
                         maxLength={30}
                         autoComplete="tel"
-                        placeholder="Your contact number"
+                        placeholder={translate(locale, "phoneNumber")}
                         className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-coral focus:ring-2 focus:ring-coral/15"
                     />
                 </div>
@@ -110,7 +112,7 @@ export default function ContactForm() {
                         htmlFor="email"
                         className="mb-2 block text-sm font-semibold text-navy"
                     >
-                        Email address
+                        {translate(locale, "emailAddress")}
                     </label>
                     <input
                         id="email"
@@ -128,7 +130,7 @@ export default function ContactForm() {
                         htmlFor="tour"
                         className="mb-2 block text-sm font-semibold text-navy"
                     >
-                        Tour of interest *
+                        {translate(locale, "tourInterest")} *
                     </label>
                     <select
                         id="tour"
@@ -138,22 +140,21 @@ export default function ContactForm() {
                         className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-coral focus:ring-2 focus:ring-coral/15"
                     >
                         <option value="" disabled>
-                            Select a tour
+                            {translate(locale, "selectTour")}
                         </option>
-                        <option value="Kailash Mansarovar Yatra">
-                            Kailash Mansarovar Yatra
+                        {tours
+                            .filter((item) => item.published)
+                            .map((item) => (
+                                <option key={item.slug} value={item.title}>
+                                    {item.title}
+                                </option>
+                            ))}
+                        <option value="Custom itinerary">
+                            {translate(locale, "customItinerary")}
                         </option>
-                        <option value="Everest Base Camp Trek">
-                            Everest Base Camp Trek
+                        <option value="Other enquiry">
+                            {translate(locale, "otherEnquiry")}
                         </option>
-                        <option value="Annapurna Circuit Trek">
-                            Annapurna Circuit Trek
-                        </option>
-                        <option value="Pokhara Himalayan Escape">
-                            Pokhara Himalayan Escape
-                        </option>
-                        <option value="Custom itinerary">Custom itinerary</option>
-                        <option value="Other enquiry">Other enquiry</option>
                     </select>
                 </div>
 
@@ -162,7 +163,7 @@ export default function ContactForm() {
                         htmlFor="travelDate"
                         className="mb-2 block text-sm font-semibold text-navy"
                     >
-                        Preferred travel date
+                        {translate(locale, "preferredDate")}
                     </label>
                     <input
                         id="travelDate"
@@ -178,7 +179,7 @@ export default function ContactForm() {
                         htmlFor="groupSize"
                         className="mb-2 block text-sm font-semibold text-navy"
                     >
-                        Number of travellers
+                        {translate(locale, "numberTravelers")}
                     </label>
                     <select
                         id="groupSize"
@@ -186,12 +187,18 @@ export default function ContactForm() {
                         defaultValue=""
                         className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-coral focus:ring-2 focus:ring-coral/15"
                     >
-                        <option value="">Not decided</option>
-                        <option value="1">1 traveller</option>
-                        <option value="2">2 travellers</option>
-                        <option value="3–5">3–5 travellers</option>
-                        <option value="6–10">6–10 travellers</option>
-                        <option value="More than 10">More than 10 travellers</option>
+                        <option value="">{translate(locale, "notDecided")}</option>
+                        <option value="1">{translate(locale, "travellerOne")}</option>
+                        <option value="2">{translate(locale, "travellerTwo")}</option>
+                        <option value="3–5">
+                            {translate(locale, "travellerThreeFive")}
+                        </option>
+                        <option value="6–10">
+                            {translate(locale, "travellerSixTen")}
+                        </option>
+                        <option value="More than 10">
+                            {translate(locale, "travellerMoreThanTen")}
+                        </option>
                     </select>
                 </div>
 
@@ -200,14 +207,14 @@ export default function ContactForm() {
                         htmlFor="message"
                         className="mb-2 block text-sm font-semibold text-navy"
                     >
-                        Tell us about your plans
+                        {translate(locale, "plansMessage")}
                     </label>
                     <textarea
                         id="message"
                         name="message"
                         rows={4}
                         maxLength={2000}
-                        placeholder="Preferred itinerary, questions, or other requirements..."
+                        placeholder={translate(locale, "messagePlaceholder")}
                         className="w-full resize-y rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-coral focus:ring-2 focus:ring-coral/15"
                     />
                 </div>
@@ -223,13 +230,12 @@ export default function ContactForm() {
                 type="submit"
                 className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-coral px-6 py-3.5 font-semibold text-white transition hover:bg-rose-500 sm:w-auto"
             >
-                Continue on WhatsApp
+                {translate(locale, "continueWhatsApp")}
                 <Send className="size-4" />
             </button>
 
             <p className="mt-4 text-xs leading-5 text-slate-500">
-                This form opens WhatsApp with a pre-filled message. Your enquiry is
-                not submitted until you send that message in WhatsApp.
+                {translate(locale, "formWhatsAppNotice")}
             </p>
         </form>
     );

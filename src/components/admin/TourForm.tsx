@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useState } from "react";
 import TourImageUpload from "@/components/admin/TourImageUpload";
 import { useActionState } from "react";
 import { createTour } from "@/app/admin/tours/new/actions";
@@ -14,9 +13,9 @@ type TourFormValues = {
     destination: string;
     duration: string;
     category: string;
-    price_label: string;
+    price_amount: number | "";
     description: string;
-    image_url: string;
+    image: string;
     featured: boolean;
     is_published: boolean;
 };
@@ -38,10 +37,6 @@ export default function TourForm({
     initialTour,
     action,
 }: TourFormProps) {
-    const [imageUrl, setImageUrl] = useState(
-        initialTour?.image_url ?? "",
-    );
-
     const formActionToUse = action ?? createTour;
     const [state, formAction, pending] = useActionState(
         formActionToUse,
@@ -84,7 +79,7 @@ export default function TourForm({
                     className={inputClass}
                 />
                 <p className="mt-2 text-xs text-slate-500">
-                    Changing the slug changes the tour's public URL.
+                    Changing the slug changes the tour&apos;s public URL.
                 </p>
             </div>
 
@@ -147,57 +142,32 @@ export default function TourForm({
 
             <div>
                 <label
-                    htmlFor="price_label"
+                    htmlFor="price_amount"
                     className="text-sm font-semibold text-navy"
                 >
-                    Price label
+                    Package price (NPR)
                 </label>
                 <input
-                    id="price_label"
-                    name="price_label"
-                    defaultValue={initialTour?.price_label ?? ""}
-                    placeholder="Contact for price"
+                    id="price_amount"
+                    name="price_amount"
+                    type="number"
+                    min="0"
+                    max="1000000000"
+                    step="0.01"
+                    defaultValue={initialTour?.price_amount ?? ""}
+                    placeholder="Leave blank to request current price"
                     className={inputClass}
                 />
+                <p className="mt-2 text-xs text-slate-500">
+                    Enter the base price in Nepalese rupees. Visitors can see an approximate conversion in their selected currency.
+                </p>
             </div>
 
             <div>
-                <label
-                    htmlFor="image_url"
-                    className="text-sm font-semibold text-navy"
-                >
-                    Image path or URL
-                </label>
-
-                <div className="space-y-4">
-                    <TourImageUpload
-                        initialImageUrl={initialTour?.image_url ?? ""}
-                        onImageUploaded={setImageUrl}
-                    />
-
-                    <div>
-                        <label
-                            htmlFor="image_url"
-                            className="text-sm font-semibold text-navy"
-                        >
-                            Image path or URL
-                        </label>
-
-                        <input
-                            id="image_url"
-                            name="image_url"
-                            value={imageUrl}
-                            onChange={(event) => setImageUrl(event.target.value)}
-                            placeholder="/images/annapurna-circuit.jpg"
-                            className={inputClass}
-                        />
-
-                        <p className="mt-2 text-xs text-slate-500">
-                            Upload an image above or enter an existing image path or URL.
-                        </p>
-                    </div>
-                </div>
-
+                <TourImageUpload
+                    initialImageUrl={initialTour?.image ?? ""}
+                    required={!initialTour}
+                />
             </div>
 
             <div>

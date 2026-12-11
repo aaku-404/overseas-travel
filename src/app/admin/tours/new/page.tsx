@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import { requireAdmin } from "@/lib/supabase/require-admin";
+import { requireAdmin } from "@/lib/admin-auth";
 import TourForm from "@/components/admin/TourForm";
 
 export default async function NewTourPage() {

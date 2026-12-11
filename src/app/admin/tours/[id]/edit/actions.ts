@@ -2,7 +2,15 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/supabase/require-admin";
+import { requireAdmin } from "@/lib/admin-auth";
+import { getRepositoryTours } from "@/lib/github-content";
+import {
+    getPreparedTourImage,
+    getTourSaveError,
+    getUnusedManagedThumbnails,
+    parseTourForm,
+    saveTourChanges,
+} from "@/lib/tour-admin";
 
 export type UpdateTourState = {
     error: string;
@@ -15,75 +23,42 @@ export async function updateTour(
     await requireAdmin();
 
     const id = String(formData.get("id") ?? "").trim();
-    const title = String(formData.get("title") ?? "").trim();
-    const slug = String(formData.get("slug") ?? "")
-        .trim()
-        .toLowerCase();
-    const destination = String(formData.get("destination") ?? "").trim();
-    const duration = String(formData.get("duration") ?? "").trim();
-    const category = String(formData.get("category") ?? "").trim();
-    const priceLabel = String(formData.get("price_label") ?? "").trim();
-    const description = String(formData.get("description") ?? "").trim();
-    const imageUrl = String(formData.get("image_url") ?? "").trim();
-    const featured = formData.get("featured") === "on";
-    const isPublished = formData.get("is_published") === "on";
+    const tour = parseTourForm(formData);
+    if (!id) return { error: "Missing tour ID." };
+    if (typeof tour === "string") return { error: tour };
 
-    if (
-        !id ||
-        !title ||
-        !slug ||
-        !destination ||
-        !category ||
-        !description
-    ) {
-        return { error: "Please complete all required fields." };
-    }
-
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-        return {
-            error: "Use a URL-friendly slug, such as annapurna-circuit-trek.",
-        };
-    }
-
-    const { supabase } = await requireAdmin();
-
-    const { data: updatedTour, error } = await supabase
-        .from("tours")
-        .update({
-            title,
-            slug,
-            destination,
-            duration: duration || null,
-            category,
-            price_label: priceLabel || null,
-            description,
-            image_url: imageUrl || null,
-            featured,
-            is_published: isPublished,
-            updated_at: new Date().toISOString(),
-        })
-        .eq("id", id)
-        .select("id")
-        .maybeSingle();
-
-    if (error) {
-        console.error("Failed to update tour:", error.message);
-
-        if (error.code === "23505") {
+    try {
+        const tours = await getRepositoryTours();
+        const currentIndex = tours.findIndex((item) => item.slug === id);
+        if (currentIndex === -1) return { error: "Tour not found." };
+        if (tours.some((item) => item.slug === tour.slug && item.slug !== id)) {
             return { error: "That slug already exists. Please choose another." };
         }
 
-        return { error: "Unable to update the tour. Please try again." };
-    }
-
-    if (!updatedTour) {
+        const image = await getPreparedTourImage(formData);
+        tour.image = image?.publicPath ?? tours[currentIndex].image;
+        const updatedTours = [...tours];
+        updatedTours[currentIndex] = tour;
+        const deletedThumbnails = getUnusedManagedThumbnails(tours, updatedTours);
+        await saveTourChanges(
+            updatedTours,
+            `Update tour ${tour.slug}`,
+            image ?? undefined,
+            deletedThumbnails,
+        );
+    } catch (error) {
+        console.error("Failed to update tour:", error);
         return {
-            error: "Tour not found or you don't have permission to update it.",
+            error: getTourSaveError(
+                error,
+                "Unable to update the tour. Check the GitHub settings and try again.",
+            ),
         };
     }
 
     revalidatePath("/tours");
     revalidatePath("/");
-    revalidatePath(`/tours/${slug}`);
+    revalidatePath(`/tours/${id}`);
+    revalidatePath(`/tours/${tour.slug}`);
     redirect("/admin/tours");
 }

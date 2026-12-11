@@ -2,7 +2,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/supabase/require-admin";
+import { requireAdmin } from "@/lib/admin-auth";
+import { getRepositoryTours } from "@/lib/github-content";
+import { getUnusedManagedThumbnails, saveTourChanges } from "@/lib/tour-admin";
 
 export type DeleteTourState = {
   error: string;
@@ -14,47 +16,32 @@ export async function deleteTour(
   formData: FormData,
 ): Promise<DeleteTourState> {
   await requireAdmin();
+  const slug = String(formData.get("id") ?? "").trim();
+  if (!slug) return { error: "Missing tour ID.", success: "" };
 
-  const id = String(formData.get("id") ?? "").trim();
+  try {
+    const tours = await getRepositoryTours();
+    const remainingTours = tours.filter((tour) => tour.slug !== slug);
+    if (remainingTours.length === tours.length) {
+      return { error: "Tour not found.", success: "" };
+    }
 
-  if (!id) {
-    return {
-      error: "Missing tour ID.",
-      success: "",
-    };
+    const deletedThumbnails = getUnusedManagedThumbnails(tours, remainingTours);
+    await saveTourChanges(
+      remainingTours,
+      `Delete tour ${slug}`,
+      undefined,
+      deletedThumbnails,
+    );
+  } catch (error) {
+    console.error("Failed to delete tour:", error);
+    return { error: "Unable to delete this tour. Please try again.", success: "" };
   }
 
-  const { supabase } = await requireAdmin();
-
-  const { data: deletedTour, error } = await supabase
-    .from("tours")
-    .delete()
-    .eq("id", id)
-    .select("id")
-    .maybeSingle();
-
-  if (error) {
-    console.error("Failed to delete tour:", error.message);
-
-    return {
-      error: "Unable to delete this tour. Please try again.",
-      success: "",
-    };
-  }
-
-  if (!deletedTour) {
-    return {
-      error: "Tour not found or you don't have permission to delete it.",
-      success: "",
-    };
-  }
-
+  revalidatePath("/admin");
   revalidatePath("/admin/tours");
   revalidatePath("/tours");
   revalidatePath("/");
-
-  return {
-    error: "",
-    success: "Tour deleted successfully.",
-  };
+  revalidatePath(`/tours/${slug}`);
+  return { error: "", success: "Tour deleted. The website updates after the Vercel deployment completes." };
 }

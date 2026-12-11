@@ -1,4 +1,6 @@
 
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,6 +12,11 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/data/site";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import {
+  translate,
+  translateNavigation,
+} from "@/data/messages";
+import { useLocale } from "@/components/LocaleProvider";
 
 const popularLinks = [
   {
@@ -25,6 +32,7 @@ const linkClass =
   "inline-flex items-center gap-2 text-sm text-slate-400 transition-colors duration-200 hover:text-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 rounded-sm";
 
 export default function Footer() {
+  const locale = useLocale();
   const currentYear = new Date().getFullYear();
   const contact = siteConfig.contact;
 
@@ -72,7 +80,7 @@ export default function Footer() {
               href="/tours"
               className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-orange-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
             >
-              Discover our journeys
+              {translate(locale, "footerDiscover")}
               <ArrowUpRight className="size-4" />
             </Link>
           </div>
@@ -80,7 +88,7 @@ export default function Footer() {
           {/* Explore */}
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-              Explore
+              {translate(locale, "footerExplore")}
             </h2>
 
             <nav
@@ -93,7 +101,7 @@ export default function Footer() {
                   href={item.href}
                   className={linkClass}
                 >
-                  {item.label}
+                  {translateNavigation(locale, item.href)}
                 </Link>
               ))}
             </nav>
@@ -102,7 +110,7 @@ export default function Footer() {
           {/* Popular links */}
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-              Plan Your Journey
+              {translate(locale, "footerPlanJourney")}
             </h2>
 
             <nav
@@ -124,25 +132,19 @@ export default function Footer() {
           {/* Contact */}
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-              Get in Touch
+              {translate(locale, "footerGetInTouch")}
             </h2>
 
             <div className="mt-5 flex flex-col gap-4">
-              <a
-                href={`tel:${contact.phoneLink}`}
-                className={linkClass}
-              >
+              <p className="inline-flex items-center gap-2 text-sm text-slate-400">
                 <Phone className="size-4 shrink-0 text-orange-300" />
                 <span className="break-words">{contact.phoneDisplay}</span>
-              </a>
+              </p>
 
-              <a
-                href={`mailto:${contact.email}`}
-                className={linkClass}
-              >
+              <p className="inline-flex items-center gap-2 text-sm text-slate-400">
                 <Mail className="size-4 shrink-0 text-orange-300" />
                 <span className="break-all">{contact.email}</span>
-              </a>
+              </p>
 
               <div className="flex items-start gap-3 text-sm leading-6 text-slate-400">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-orange-300" />
@@ -158,7 +160,7 @@ export default function Footer() {
               className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#16865B] px-5 py-3 text-sm font-bold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#116D49] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101B2D] sm:w-fit"
             >
               <MessageCircle className="size-4" />
-              Chat on WhatsApp
+              {translate(locale, "footerWhatsApp")}
               <ArrowUpRight className="size-4" />
             </a>
           </div>
@@ -167,11 +169,12 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col gap-3 pt-6 text-xs leading-5 text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {currentYear} Overseas Travel Assistance. All rights reserved.
+            © {currentYear} Overseas Travel Assistance.{" "}
+            {translate(locale, "footerRights")}
           </p>
 
           <p className="text-slate-400">
-            Made for journeys beyond the ordinary.
+            {translate(locale, "footerTagline")}
           </p>
         </div>
       </div>

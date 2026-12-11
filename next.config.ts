@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   turbopack: {
     rules: {
       "*.css": {
@@ -18,11 +17,6 @@ const nextConfig: NextConfig = {
         hostname: "daes5xl8ji16n.cloudfront.net",
         pathname: "/**",
       },
-      {
-        protocol: "https",
-        hostname: "gjabzwowgszdtblvityd.supabase.co",
-        pathname: "/**",
-      },
     ],
   },
 
@@ -30,6 +24,9 @@ const nextConfig: NextConfig = {
 
   experimental: {
     agentUpgrade: "security",
+    serverActions: {
+      bodySizeLimit: "5mb",
+    },
   },
 };
 

@@ -1,4 +1,6 @@
 
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -8,8 +10,11 @@ import {
   Mountain,
 } from "lucide-react";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { translate } from "@/data/messages";
+import { useLocale } from "@/components/LocaleProvider";
 
 export default function Hero() {
+  const locale = useLocale();
   return (
     <section className="relative isolate overflow-hidden bg-navy text-white">
       {/* Background image and overlays */}
@@ -39,18 +44,18 @@ export default function Hero() {
         <div className="max-w-2xl">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-orange/30 bg-navy/50 px-4 py-2 text-sm text-orange backdrop-blur-sm">
             <Compass className="size-4" aria-hidden="true" />
-            Overseas Travel Assistance
+            {translate(locale, "heroBadge")}
           </div>
 
           <h1 className="text-4xl font-bold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl">
-            Explore the Himalayas.
+            {translate(locale, "heroTitle")}
             <span className="mt-3 block text-coral">
-              Travel with confidence.
+              {translate(locale, "heroSubtitle")}
             </span>
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-8 text-slate-200 sm:text-lg">
-            Combine high-altitude wilderness adventure with certified travel medicine consultation, doctor-supervised acclimatization, restorative yoga retreats, and comprehensive international patient care in Kathmandu.
+            {translate(locale, "heroDescription")}
           </p>
 
           {/* Calls to action */}
@@ -59,7 +64,7 @@ export default function Hero() {
               href="/tours"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-coral px-6 py-3.5 font-semibold text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
             >
-              Explore Our Tours
+              {translate(locale, "exploreTours")}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
 
@@ -69,11 +74,11 @@ export default function Hero() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Talk to a travel expert on WhatsApp (opens in a new tab)"
+              aria-label={`${translate(locale, "talkExpert")} on WhatsApp`}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 py-3.5 font-semibold text-white backdrop-blur-sm transition hover:border-white/40 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <MessageCircle className="size-4" aria-hidden="true" />
-              Talk to an Expert
+              {translate(locale, "talkExpert")}
             </a>
           </div>
 
@@ -81,28 +86,28 @@ export default function Hero() {
           <div className="mt-10 grid max-w-lg grid-cols-3 gap-3 border-t border-white/20 pt-6 sm:mt-12 sm:gap-5">
             <div>
               <p className="text-lg font-bold text-orange sm:text-xl">
-                Diverse
+                {translate(locale, "statsDiverse")}
               </p>
               <p className="mt-1 text-xs leading-5 text-slate-300 sm:text-sm">
-                Mountain adventures
+                {translate(locale, "statsMountains")}
               </p>
             </div>
 
             <div>
               <p className="text-lg font-bold text-orange sm:text-xl">
-                Guided
+                {translate(locale, "statsGuided")}
               </p>
               <p className="mt-1 text-xs leading-5 text-slate-300 sm:text-sm">
-                Planned journeys
+                {translate(locale, "statsJourneys")}
               </p>
             </div>
 
             <div>
               <p className="text-lg font-bold text-orange sm:text-xl">
-                Personal
+                {translate(locale, "statsPersonal")}
               </p>
               <p className="mt-1 text-xs leading-5 text-slate-300 sm:text-sm">
-                Travel assistance
+                {translate(locale, "statsAssistance")}
               </p>
             </div>
           </div>
@@ -129,23 +134,22 @@ export default function Hero() {
             <div className="absolute inset-x-0 bottom-0 p-7 sm:p-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/25 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
                 <Mountain className="size-4 text-orange" aria-hidden="true" />
-                Discover the extraordinary
+                {translate(locale, "heroVisualBadge")}
               </div>
 
               <h2 className="mt-4 text-3xl font-bold leading-tight">
-                The mountains are calling.
+                {translate(locale, "heroVisualTitle")}
               </h2>
 
               <p className="mt-3 max-w-sm text-sm leading-6 text-slate-200">
-                Find your next journey among the world&apos;s most
-                spectacular mountain landscapes.
+                {translate(locale, "heroVisualDescription")}
               </p>
 
               <Link
                 href="/tours"
                 className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-orange transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                Find your adventure
+                {translate(locale, "findAdventure")}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>

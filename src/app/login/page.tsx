@@ -1,39 +1,14 @@
 
 "use client";
 
-import { useState } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { login } from "@/app/login/actions";
+
+const initialState = { error: "" };
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setErrorMessage("");
-    setLoading(true);
-
-    const supabase = createClient();
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      setErrorMessage("Invalid email or password. Please try again.");
-      setLoading(false);
-      return;
-    }
-
-    router.push("/admin");
-    router.refresh();
-  }
+  const [state, formAction, pending] = useActionState(login, initialState);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-cream px-5 py-12">
@@ -59,22 +34,22 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <form onSubmit={handleLogin} className="mt-8 space-y-5">
+        <form action={formAction} className="mt-8 space-y-5">
           <div>
             <label
               htmlFor="email"
               className="mb-2 block text-sm font-semibold text-navy"
             >
-              Email address
+              Admin email
             </label>
 
             <input
               id="email"
+              name="email"
               type="email"
-              autoComplete="email"
+              autoComplete="username"
               required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              maxLength={254}
               placeholder="admin@example.com"
               className="w-full rounded-lg border border-slate-300 px-4 py-3 text-navy outline-none transition focus:border-coral focus:ring-2 focus:ring-coral/20"
             />
@@ -90,37 +65,37 @@ export default function LoginPage() {
 
             <input
               id="password"
+              name="password"
               type="password"
               autoComplete="current-password"
               required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              maxLength={256}
               placeholder="Enter your password"
               className="w-full rounded-lg border border-slate-300 px-4 py-3 text-navy outline-none transition focus:border-coral focus:ring-2 focus:ring-coral/20"
             />
           </div>
 
-          {errorMessage && (
+          {state.error && (
             <p
               role="alert"
               className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
             >
-              {errorMessage}
+              {state.error}
             </p>
           )}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={pending}
             className="w-full rounded-lg bg-coral px-5 py-3.5 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Signing in..." : "Sign in"}
+            {pending ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
         <p className="mt-6 text-xs leading-6 text-slate-500">
-          Authorized administrators only. Access to management features
-          will be verified separately.
+          Authorized administrators only. Use the email address and password
+          configured by the site owner.
         </p>
       </div>
     </main>

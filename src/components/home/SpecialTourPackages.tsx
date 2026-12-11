@@ -1,27 +1,18 @@
 
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { createClient } from "@/lib/supabase/server";
-import { mapSupabaseTour } from "@/lib/tours";
+import HomeTourCarousel from "@/components/home/HomeTourCarousel";
 import TourCard from "@/components/tours/TourCard";
+import { tours } from "@/data/tours";
+import { translate } from "@/data/messages";
+import { useLocale } from "@/components/LocaleProvider";
 
-export default async function SpecialTourPackages() {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("tours")
-    .select("*")
-    .eq("is_published", true)
-    .eq("featured", true)
-    .order("created_at", { ascending: false })
-    .limit(4);
-
-  if (error) {
-    console.error("Failed to fetch homepage tours:", error.message);
-  }
-
-  const featuredTours = (data ?? []).map(mapSupabaseTour);
+export default function SpecialTourPackages() {
+  const locale = useLocale();
+  const latestTours = [...tours].reverse().filter((tour) => tour.published);
 
   return (
     <section className="bg-cream px-5 py-20 sm:py-24">
@@ -29,17 +20,15 @@ export default async function SpecialTourPackages() {
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-coral">
-              Find your next adventure
+              {translate(locale, "packagesEyebrow")}
             </p>
 
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-              Special Tour Packages
+              {translate(locale, "packagesTitle")}
             </h2>
 
             <p className="mt-4 leading-7 text-slate-600">
-              Explore pilgrimage journeys, mountain treks and Himalayan
-              holidays. Contact our team for confirmed itineraries,
-              departure dates and pricing.
+              {translate(locale, "packagesDescription")}
             </p>
           </div>
 
@@ -47,23 +36,29 @@ export default async function SpecialTourPackages() {
             href="/tours"
             className="inline-flex w-fit items-center gap-2 font-semibold text-coral transition hover:gap-3"
           >
-            View all tours
+            {translate(locale, "viewAllTours")}
             <ArrowRight className="size-4" />
           </Link>
         </div>
 
-        {featuredTours.length > 0 && (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredTours.map((tour) => (
-              <TourCard key={tour.slug} tour={tour} />
+        {latestTours.length > 0 ? (
+          <HomeTourCarousel count={latestTours.length} locale={locale}>
+            {latestTours.map((tour, index) => (
+              <div
+                key={tour.slug}
+                data-tour-slide
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${translate(locale, "tourSlide")} ${index + 1} of ${latestTours.length}`}
+                className="w-[86%] min-w-0 shrink-0 snap-start sm:w-[47%] lg:w-[31.5%]"
+              >
+                <TourCard tour={tour} priority={index < 3} />
+              </div>
             ))}
-          </div>
-        )}
-
-        {featuredTours.length === 0 && (
+          </HomeTourCarousel>
+        ) : (
           <p className="mt-10 text-slate-600">
-            Tour packages will be announced soon. Please contact our
-            team for available trips.
+            {translate(locale, "noPackages")}
           </p>
         )}
       </div>

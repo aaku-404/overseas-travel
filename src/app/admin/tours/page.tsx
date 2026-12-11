@@ -1,19 +1,13 @@
 
 import Link from "next/link";
 import { ArrowLeft, Map, PlusCircle } from "lucide-react";
-import { requireAdmin } from "@/lib/supabase/require-admin";
-import DeleteTourButton from "@/components/admin/DeleteTourButton";
+import { requireAdmin } from "@/lib/admin-auth";
+import { getRepositoryTours } from "@/lib/github-content";
 import TourTableControls from "@/components/admin/TourTableControls";
 
 export default async function AdminToursPage() {
-    const { supabase } = await requireAdmin();
-
-    const { data: tours, error } = await supabase
-        .from("tours")
-        .select(
-            "id, title, slug, destination, duration, category, price_label, is_published, featured, created_at",
-        )
-        .order("created_at", { ascending: false });
+    await requireAdmin();
+    const tours = await getRepositoryTours();
 
     return (
         <main className="min-h-screen bg-cream px-5 py-10 sm:px-8">
@@ -48,13 +42,7 @@ export default async function AdminToursPage() {
                     </Link>
                 </header>
 
-
-                {error ? (
-                    <div className="mt-8 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
-                        Unable to load tours. Please check your database permissions
-                        and try again.
-                    </div>
-                ) : tours.length === 0 ? (
+                {tours.length === 0 ? (
                     <div className="mt-8 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center">
                         <Map className="mx-auto size-10 text-slate-400" />
                         <h2 className="mt-4 text-xl font-bold text-navy">
@@ -72,32 +60,32 @@ export default async function AdminToursPage() {
                             <div className="rounded-xl border border-slate-200 bg-white p-5">
                                 <p className="text-sm text-slate-500">Total tours</p>
                                 <p className="mt-2 text-2xl font-bold text-navy">
-                                    {(tours ?? []).length}
+                                    {tours.length}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-slate-200 bg-white p-5">
                                 <p className="text-sm text-slate-500">Published</p>
                                 <p className="mt-2 text-2xl font-bold text-emerald-700">
-                                    {(tours ?? []).filter((tour) => tour.is_published).length}
+                                    {tours.filter((tour) => tour.published).length}
                                 </p>
                             </div>
 
                             <div className="rounded-xl border border-slate-200 bg-white p-5">
                                 <p className="text-sm text-slate-500">Drafts</p>
                                 <p className="mt-2 text-2xl font-bold text-amber-700">
-                                    {(tours ?? []).filter((tour) => !tour.is_published).length}
+                                    {tours.filter((tour) => !tour.published).length}
                                 </p>
                             </div>
                         </div>
                         <TourTableControls
-                            tours={(tours ?? []).map((tour) => ({
-                                id: tour.id,
+                            tours={tours.map((tour) => ({
+                                id: tour.slug,
                                 title: tour.title,
                                 slug: tour.slug,
                                 destination: tour.destination,
                                 category: tour.category,
-                                is_published: tour.is_published,
+                                is_published: tour.published,
                             }))}
                         />
                     </div>

@@ -11,13 +11,19 @@ import {
   Menu,
   MessageCircle,
   Mountain,
-  Phone,
   X,
 } from "lucide-react";
 import { siteConfig } from "@/data/site";
+import {
+  translate,
+  translateNavigation,
+} from "@/data/messages";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import LocaleCurrencyControls from "@/components/layout/LocaleCurrencyControls";
+import { useLocale } from "@/components/LocaleProvider";
 
 export default function Header() {
+  const locale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const contact = siteConfig.contact;
 
@@ -34,26 +40,26 @@ export default function Header() {
               className="inline-flex shrink-0 items-center gap-2 font-medium text-emerald-400 transition-colors hover:text-emerald-300"
             >
               <MessageCircle className="size-3.5" />
-              <span className="hidden sm:inline">WhatsApp</span>
-              <span>{contact.phoneDisplay}</span>
+              <span className="hidden sm:inline">{translate(locale, "whatsappLabel")}</span>
+              <span className="hidden md:inline">{contact.phoneDisplay}</span>
             </a>
 
-            <a
-              href={`mailto:${contact.email}`}
-              className="hidden min-w-0 items-center gap-2 text-slate-300 transition-colors hover:text-orange-300 md:inline-flex"
-            >
+            <span className="hidden min-w-0 items-center gap-2 text-slate-300 md:inline-flex">
               <Mail className="size-3.5 shrink-0 text-orange-300" />
               <span className="truncate">{contact.email}</span>
-            </a>
+            </span>
           </div>
 
-          <div className="inline-flex shrink-0 items-center gap-2 text-xs">
+          <div className="flex shrink-0 items-center gap-2">
+            <LocaleCurrencyControls />
+            <div className="hidden items-center gap-2 text-xs xl:inline-flex">
             <span className="font-semibold text-emerald-400">
               GSTIN:
             </span>
             <span className="font-medium text-slate-300">
               {contact.govReg}
             </span>
+            </div>
           </div>
         </div>
       </div>
@@ -100,7 +106,7 @@ export default function Header() {
                 href={item.href}
                 className="group relative whitespace-nowrap rounded-lg px-3 py-3 text-sm font-semibold text-[#354155] transition-colors duration-200 hover:text-[#B9682D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
               >
-                {item.label}
+                {translateNavigation(locale, item.href)}
 
                 <span className="absolute inset-x-3 bottom-1 h-0.5 origin-left scale-x-0 rounded-full bg-[#C8793D] transition-transform duration-300 group-hover:scale-x-100" />
               </Link>
@@ -110,14 +116,6 @@ export default function Header() {
           {/* Desktop contact actions */}
           <div className="hidden shrink-0 items-center gap-2 xl:flex">
             <a
-              href={`tel:${contact.phoneLink}`}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E5D9C8] px-4 py-3 text-sm font-bold text-[#263449] transition duration-200 hover:-translate-y-0.5 hover:border-[#C8793D] hover:bg-white hover:text-[#B9682D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
-            >
-              <Phone className="size-4" />
-              Call Us
-            </a>
-
-            <a
               href={getWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
@@ -125,7 +123,7 @@ export default function Header() {
               className="inline-flex items-center gap-2 rounded-xl bg-[#16865B] px-4 py-3 text-sm font-bold !text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#116D49] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
             >
               <MessageCircle className="size-4" />
-              WhatsApp
+              {translate(locale, "whatsappLabel")}
             </a>
           </div>
 
@@ -135,18 +133,22 @@ export default function Header() {
               href={getWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Contact us on WhatsApp"
+              aria-label={`${translate(locale, "contactTitle")} on WhatsApp`}
               className="inline-flex size-10 items-center justify-center rounded-xl bg-[#16865B] text-white transition hover:bg-[#116D49] sm:w-auto sm:px-3"
             >
               <MessageCircle className="size-5" />
               <span className="hidden text-sm font-semibold sm:ml-2 sm:inline">
-                WhatsApp
+                {translate(locale, "whatsappLabel")}
               </span>
             </a>
 
             <button
               type="button"
-              aria-label={isOpen ? "Close navigation" : "Open navigation"}
+              aria-label={
+                isOpen
+                  ? translate(locale, "closeMenu")
+                  : translate(locale, "openMenu")
+              }
               aria-expanded={isOpen}
               aria-controls="mobile-navigation"
               onClick={() => setIsOpen((open) => !open)}
@@ -176,28 +178,20 @@ export default function Header() {
                   onClick={() => setIsOpen(false)}
                   className="group flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold text-[#354155] transition-colors hover:bg-[#F0E6D5] hover:text-[#B9682D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
                 >
-                  {item.label}
+                  {translateNavigation(locale, item.href)}
                   <ArrowUpRight className="size-4 text-[#B9682D] opacity-0 transition-opacity group-hover:opacity-100" />
                 </Link>
               ))}
 
               <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#E8DFD1] pt-4">
                 <a
-                  href={`tel:${contact.phoneLink}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5D9C8] px-3 py-3 text-sm font-bold transition hover:bg-white"
-                >
-                  <Phone className="size-4" />
-                  Call Us
-                </a>
-
-                <a
                   href={getWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#16865B] px-3 py-3 text-sm font-bold text-white transition hover:bg-[#116D49]"
+                  className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#16865B] px-3 py-3 text-sm font-bold text-white transition hover:bg-[#116D49]"
                 >
                   <MessageCircle className="size-4" />
-                  WhatsApp
+                  {translate(locale, "whatsappLabel")}
                 </a>
               </div>
 

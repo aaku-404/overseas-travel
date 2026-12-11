@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
-import { requireAdmin } from "@/lib/supabase/require-admin";
+import { requireAdmin } from "@/lib/admin-auth";
+import { getRepositoryTours } from "@/lib/github-content";
 import TourForm from "@/components/admin/TourForm";
 import { updateTour } from "@/app/admin/tours/[id]/edit/actions";
 
@@ -15,18 +16,9 @@ export default async function EditTourPage({
   params,
 }: EditTourPageProps) {
   const { id } = await params;
-  const { supabase } = await requireAdmin();
-
-  const { data: tour, error } = await supabase
-    .from("tours")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Failed to load tour for editing:", error.message);
-    throw new Error("Unable to load this tour.");
-  }
+  await requireAdmin();
+  const tours = await getRepositoryTours();
+  const tour = tours.find((item) => item.slug === id);
 
   if (!tour) {
     notFound();
@@ -60,17 +52,17 @@ export default async function EditTourPage({
         <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <TourForm
             initialTour={{
-              id: tour.id,
+              id: tour.slug,
               title: tour.title,
               slug: tour.slug,
               destination: tour.destination,
-              duration: tour.duration ?? "",
+              duration: tour.duration,
               category: tour.category,
-              price_label: tour.price_label ?? "",
+              price_amount: tour.priceAmount ?? "",
               description: tour.description,
-              image_url: tour.image_url ?? "",
-              featured: tour.featured,
-              is_published: tour.is_published,
+              image: tour.image,
+              featured: Boolean(tour.featured),
+              is_published: tour.published,
             }}
             action={updateTour}
           />

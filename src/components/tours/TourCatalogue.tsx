@@ -1,16 +1,22 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { Tour } from "@/data/tours";
 import TourCard from "@/components/tours/TourCard";
+import {
+  translate,
+  translateCategory,
+} from "@/data/messages";
+import { useLocale } from "@/components/LocaleProvider";
 
 type TourCatalogueProps = {
   tours: Tour[];
 };
 
 export default function TourCatalogue({ tours }: TourCatalogueProps) {
+  const locale = useLocale();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
 
@@ -19,40 +25,34 @@ export default function TourCatalogue({ tours }: TourCatalogueProps) {
     ...Array.from(new Set(tours.map((tour) => tour.category))),
   ];
 
-  const filteredTours = useMemo(() => {
-    const query = search.trim().toLowerCase();
+  const query = search.trim().toLowerCase();
+  const filteredTours = tours.filter((tour) => {
+    const matchesCategory = category === "All" || tour.category === category;
+    const matchesSearch = [
+      tour.title,
+      tour.destination,
+      tour.description,
+      tour.category,
+      translateCategory(locale, tour.category),
+    ].some((value) => value.toLowerCase().includes(query));
 
-    return tours.filter((tour) => {
-      const matchesCategory =
-        category === "All" || tour.category === category;
-
-      const matchesSearch = [
-        tour.title,
-        tour.destination,
-        tour.description,
-        tour.category,
-      ].some((value) => value.toLowerCase().includes(query));
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [tours, search, category]);
+    return matchesCategory && matchesSearch;
+  });
 
   return (
     <>
       <section className="bg-navy px-5 py-16 text-white sm:py-20">
         <div className="mx-auto max-w-7xl">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange">
-            Discover the Himalayas
+            {translate(locale, "catalogEyebrow")}
           </p>
 
           <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-            Find Your Next Journey
+            {translate(locale, "catalogTitle")}
           </h1>
 
           <p className="mt-5 max-w-2xl leading-7 text-slate-300">
-            Browse pilgrimage journeys, trekking adventures and
-            Himalayan holidays. Contact us for confirmed itineraries,
-            availability and pricing.
+            {translate(locale, "catalogDescription")}
           </p>
         </div>
       </section>
@@ -67,8 +67,8 @@ export default function TourCatalogue({ tours }: TourCatalogueProps) {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search tours or destinations..."
-                aria-label="Search tours or destinations"
+                placeholder={translate(locale, "searchTours")}
+                aria-label={translate(locale, "searchTours")}
                 className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-12 pr-4 outline-none transition focus:border-coral focus:ring-2 focus:ring-coral/20"
               />
             </div>
@@ -77,7 +77,7 @@ export default function TourCatalogue({ tours }: TourCatalogueProps) {
               <SlidersHorizontal className="size-5 text-slate-500" />
 
               <label htmlFor="tour-category" className="text-sm font-medium">
-                Category
+                {translate(locale, "category")}
               </label>
 
               <select
@@ -88,7 +88,9 @@ export default function TourCatalogue({ tours }: TourCatalogueProps) {
               >
                 {categories.map((item) => (
                   <option key={item} value={item}>
-                    {item}
+                    {item === "All"
+                      ? translate(locale, "allCategories")
+                      : translateCategory(locale, item)}
                   </option>
                 ))}
               </select>
@@ -98,7 +100,10 @@ export default function TourCatalogue({ tours }: TourCatalogueProps) {
           <div className="mt-8 flex items-center justify-between">
             <p className="text-sm text-slate-600" aria-live="polite">
               {filteredTours.length}{" "}
-              {filteredTours.length === 1 ? "tour" : "tours"} found
+              {translate(
+                locale,
+                filteredTours.length === 1 ? "tourFound" : "toursFound",
+              )}
             </p>
 
             {(search || category !== "All") && (
@@ -110,25 +115,29 @@ export default function TourCatalogue({ tours }: TourCatalogueProps) {
                 }}
                 className="text-sm font-semibold text-coral hover:underline"
               >
-                Clear filters
+                {translate(locale, "clearFilters")}
               </button>
             )}
           </div>
 
           {filteredTours.length > 0 ? (
             <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filteredTours.map((tour) => (
-                <TourCard key={tour.slug} tour={tour} />
+              {filteredTours.map((tour, index) => (
+                <TourCard
+                  key={tour.slug}
+                  tour={tour}
+                  priority={index < 4}
+                />
               ))}
             </div>
           ) : (
             <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
               <h2 className="text-xl font-bold text-navy">
-                No tours found
+                {translate(locale, "noToursFound")}
               </h2>
 
               <p className="mt-2 text-sm text-slate-600">
-                Try a different search term or category.
+                {translate(locale, "tryDifferent")}
               </p>
 
               <button
@@ -139,7 +148,7 @@ export default function TourCatalogue({ tours }: TourCatalogueProps) {
                 }}
                 className="mt-5 rounded-lg bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-navy-light"
               >
-                Show all tours
+                {translate(locale, "showAllTours")}
               </button>
             </div>
           )}

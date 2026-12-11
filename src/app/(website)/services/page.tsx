@@ -134,9 +134,7 @@ export default function ServicesPage() {
             {services.map((service) => {
               const Icon = service.icon;
 
-              const message = encodeURIComponent(
-                `Hello, I would like to enquire about your ${service.title} service. Please share available options and details.`,
-              );
+              const message = `Hello, I would like to enquire about your ${service.title} service. Please share available options and details.`;
 
               return (
                 <article
@@ -171,7 +169,7 @@ export default function ServicesPage() {
                   </ul>
 
                   <a
-                    href={`https://wa.me/9779812117278?text=${message}`}
+                    href={getWhatsAppUrl(message)}
                     target="_blank"
                     rel="noreferrer"
                     className="mt-7 inline-flex items-center gap-2 font-semibold text-coral transition hover:text-navy"

@@ -2,7 +2,14 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/supabase/require-admin";
+import { requireAdmin } from "@/lib/admin-auth";
+import { getRepositoryTours } from "@/lib/github-content";
+import {
+    getPreparedTourImage,
+    getTourSaveError,
+    parseTourForm,
+    saveTourChanges,
+} from "@/lib/tour-admin";
 
 export type TourFormState = {
     error: string;
@@ -14,56 +21,30 @@ export async function createTour(
 ): Promise<TourFormState> {
     await requireAdmin();
 
-    const title = String(formData.get("title") ?? "").trim();
-    const slug = String(formData.get("slug") ?? "")
-        .trim()
-        .toLowerCase();
-    const destination = String(formData.get("destination") ?? "").trim();
-    const duration = String(formData.get("duration") ?? "").trim();
-    const category = String(formData.get("category") ?? "").trim();
-    const priceLabel = String(formData.get("price_label") ?? "").trim();
-    const description = String(formData.get("description") ?? "").trim();
-    const imageUrl = String(formData.get("image_url") ?? "").trim();
-    const featured = formData.get("featured") === "on";
-    const isPublished = formData.get("is_published") === "on";
+    const tour = parseTourForm(formData);
+    if (typeof tour === "string") return { error: tour };
 
-    if (!title || !slug || !destination || !category || !description) {
-        return { error: "Please complete all required fields." };
-    }
-
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-        return {
-            error: "Use a URL-friendly slug, such as annapurna-circuit-trek.",
-        };
-    }
-
-    const { supabase } = await requireAdmin();
-
-    const { error } = await supabase.from("tours").insert({
-        title,
-        slug,
-        destination,
-        duration: duration || null,
-        category,
-        price_label: priceLabel || null,
-        description,
-        image_url: imageUrl || null,
-        featured,
-        is_published: isPublished,
-    });
-
-    if (error) {
-        console.error("Failed to create tour:", error.message);
-
-        if (error.code === "23505") {
+    try {
+        const image = await getPreparedTourImage(formData);
+        if (!image) return { error: "Upload a thumbnail image for this tour." };
+        tour.image = image.publicPath;
+        const tours = await getRepositoryTours();
+        if (tours.some((item) => item.slug === tour.slug)) {
             return { error: "That slug already exists. Please choose another." };
         }
-
-        return { error: "Unable to save the tour. Please try again." };
+        await saveTourChanges([...tours, tour], `Add tour ${tour.slug}`, image ?? undefined);
+    } catch (error) {
+        console.error("Failed to create tour:", error);
+        return {
+            error: getTourSaveError(
+                error,
+                "Unable to save the tour. Check the GitHub settings and try again.",
+            ),
+        };
     }
 
     revalidatePath("/tours");
     revalidatePath("/");
-    revalidatePath(`/tours/${slug}`);
+    revalidatePath(`/tours/${tour.slug}`);
     redirect("/admin/tours");
 }

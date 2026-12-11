@@ -1,30 +1,14 @@
 
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { LogOut, Map, PlusCircle } from "lucide-react";
 
-import { requireAdmin } from "@/lib/supabase/require-admin";
+import { requireAdmin } from "@/lib/admin-auth";
+import { getRepositoryTours } from "@/lib/github-content";
+import { signOut } from "@/app/admin/actions";
 
 export default async function AdminDashboardPage() {
-  const { supabase, user } = await requireAdmin();
-
-  const { count, error } = await supabase
-    .from("tours")
-    .select("*", { count: "exact", head: true });
-
-  if (error) {
-    console.error("Failed to count tours:", error.message);
-  }
-
-  async function signOut() {
-    "use server";
-
-    const { createClient } = await import("@/lib/supabase/server");
-    const supabase = await createClient();
-
-    await supabase.auth.signOut();
-    redirect("/login");
-  }
+  await requireAdmin();
+  const tours = await getRepositoryTours();
 
   return (
     <main className="min-h-screen bg-cream px-5 py-10 sm:px-8">
@@ -38,7 +22,7 @@ export default async function AdminDashboardPage() {
               Admin Dashboard
             </h1>
             <p className="mt-2 text-sm text-slate-600">
-              Signed in as {user.email}
+              Manage the packages shown on your travel website.
             </p>
           </div>
 
@@ -62,10 +46,11 @@ export default async function AdminDashboardPage() {
               Total tours
             </p>
             <p className="mt-1 text-3xl font-bold text-navy">
-              {error ? "—" : count ?? 0}
+              {tours.length}
             </p>
             <p className="mt-2 text-sm text-slate-500">
-              Includes draft and published packages visible to this admin.
+              {tours.filter((tour) => tour.published).length} published ·{" "}
+              {tours.filter((tour) => !tour.published).length} drafts
             </p>
           </article>
 
@@ -77,7 +62,7 @@ export default async function AdminDashboardPage() {
               Manage tour packages
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Review your tours and prepare packages for publication.
+              Add, edit, publish, and remove packages and their local images.
             </p>
             <Link
               href="/admin/tours"
@@ -88,10 +73,10 @@ export default async function AdminDashboardPage() {
           </article>
         </section>
 
-        <div className="mt-8 rounded-xl border border-slate-200 bg-white p-5 text-sm leading-7 text-slate-600">
-          <p className="font-semibold text-navy">Dashboard status</p>
-          Your admin session has been verified. Tour creation, editing,
-          publishing and deletion will be added in the next steps.
+        <div className="mt-8 rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm leading-7 text-blue-900">
+          <p className="font-semibold">How publishing works</p>
+          Saving a change commits it to the configured GitHub branch. Vercel
+          builds and publishes the updated website automatically.
         </div>
       </div>
     </main>

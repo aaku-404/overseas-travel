@@ -1,4 +1,6 @@
 
+"use client";
+
 import {
   Compass,
   Headset,
@@ -6,51 +8,53 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { translate } from "@/data/messages";
+import { useLocale } from "@/components/LocaleProvider";
 
 const benefits = [
   {
     icon: Compass,
-    title: "Curated Journeys",
-    description: "Thoughtfully planned trips for your next adventure.",
+    titleKey: "benefitCuratedTitle",
+    descriptionKey: "benefitCuratedDescription",
   },
   {
     icon: ShieldCheck,
-    title: "Clear Information",
-    description: "Understand trip details, costs and inclusions.",
+    titleKey: "benefitClearTitle",
+    descriptionKey: "benefitClearDescription",
   },
   {
     icon: Users,
-    title: "Personal Assistance",
-    description: "Get help choosing a journey that suits your needs.",
+    titleKey: "benefitPersonalTitle",
+    descriptionKey: "benefitPersonalDescription",
   },
   {
     icon: MapPinned,
-    title: "Mountain Experiences",
-    description: "Explore destinations across the Himalayas.",
+    titleKey: "benefitMountainTitle",
+    descriptionKey: "benefitMountainDescription",
   },
   {
     icon: Headset,
-    title: "Direct Support",
-    description: "Speak with our team before planning your trip.",
+    titleKey: "benefitSupportTitle",
+    descriptionKey: "benefitSupportDescription",
   },
-];
+] as const;
 
 export default function WhyChooseUs() {
+  const locale = useLocale();
   return (
     <section className="bg-white px-5 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-coral">
-            Travel with confidence
+            {translate(locale, "whyEyebrow")}
           </p>
 
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-            Why Choose Us?
+            {translate(locale, "whyTitle")}
           </h2>
 
           <p className="mt-4 leading-7 text-slate-600">
-            Get the information and personal assistance you need to plan
-            your Himalayan journey.
+            {translate(locale, "whyDescription")}
           </p>
         </div>
 
@@ -60,7 +64,7 @@ export default function WhyChooseUs() {
 
             return (
               <article
-                key={benefit.title}
+                key={benefit.titleKey}
                 className="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center transition hover:-translate-y-1 hover:border-orange/40 hover:bg-white hover:shadow-lg"
               >
                 <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-orange/10 text-orange">
@@ -68,11 +72,11 @@ export default function WhyChooseUs() {
                 </div>
 
                 <h3 className="mt-4 text-sm font-bold text-navy sm:text-base">
-                  {benefit.title}
+                  {translate(locale, benefit.titleKey)}
                 </h3>
 
                 <p className="mt-2 text-xs leading-6 text-slate-600 sm:text-sm">
-                  {benefit.description}
+                  {translate(locale, benefit.descriptionKey)}
                 </p>
               </article>
             );
