@@ -9,12 +9,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Our Services",
+export const metadata = createPageMetadata({
+  title: "Travel Services",
   description:
-    "Your trusted partner for Himalayan trekking, pilgrimage yatras, and customized overseas travel assistance. Plan your next mountain adventure with confidence.",
-};
+    "Get help planning Himalayan trekking, pilgrimage travel, accommodation and transport. Contact our team to discuss itineraries and available services.",
+  path: "/services",
+});
 
 const services = [
   {

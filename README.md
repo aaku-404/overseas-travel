@@ -25,10 +25,11 @@ The public catalogue can also be previewed without admin credentials. To test th
 
 ## Required environment settings
 
-Set the admin credentials in `.env.local` for local development. Set **all** variables in **Vercel → Project → Settings → Environment Variables** for deployment. Do not commit `.env.local`, passwords, session secrets, or GitHub tokens.
+Set the admin credentials in `.env.local` for local development. Set the required admin and GitHub variables in **Vercel → Project → Settings → Environment Variables** for deployment. Do not commit `.env.local`, passwords, session secrets, or GitHub tokens.
 
 | Variable | Purpose |
 | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Optional. Public canonical origin, such as `https://example.com`; set this for your custom domain. If omitted on Vercel, the production project URL is used. |
 | `ADMIN_EMAIL` | The single administrator email allowed to sign in. |
 | `ADMIN_PASSWORD` | Private admin password; use a unique password with at least 12 characters. |
 | `ADMIN_SESSION_SECRET` | Random signing secret of at least 32 characters for secure admin sessions. |
@@ -41,6 +42,12 @@ Use the included `.env.example` as a template. Generate a strong session secret 
 The configured branch must accept direct content commits from the token. Connect that branch to the Vercel project and enable automatic deployments. If branch rules require pull requests, admin saves will be rejected until the workflow is adjusted.
 
 The admin login requires both the configured email and password. For a public production deployment, also configure a Vercel Firewall rate limit for `/login` where available; environment-based credentials do not provide automated-attempt throttling by themselves.
+
+## Search visibility and social previews
+
+The public pages include canonical URLs, page-specific search and social metadata, a compressed Open Graph image, and a sitemap at `/sitemap.xml`. The sitemap includes published tour pages only; admin routes are excluded from indexing. Set `NEXT_PUBLIC_SITE_URL` to your chosen public domain in Vercel before deploying so canonical and sitemap URLs use that domain.
+
+After launch, verify the site with Google Search Console and Bing Webmaster Tools, then submit `https://your-domain.example/sitemap.xml` and monitor indexing. SEO metadata and structured business information help search engines understand the site but cannot guarantee a particular ranking; useful content, links, reputation, and ongoing updates also matter.
 
 ## Managing content
 

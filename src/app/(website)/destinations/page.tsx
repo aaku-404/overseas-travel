@@ -2,12 +2,14 @@ import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 import DestinationCard from "@/components/destinations/DestinationCard";
 import { destinations } from "@/data/destinations";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "Destinations",
   description:
-    "Explore Himalayan destinations, mountain trekking regions, pilgrimage journeys, and holiday options.",
-};
+    "Explore Himalayan destinations including trekking regions, pilgrimage journeys and holiday locations. Browse tour packages to plan your next trip.",
+  path: "/destinations",
+});
 
 export default function DestinationsPage() {
   return (

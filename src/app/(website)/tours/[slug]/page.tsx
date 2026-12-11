@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import TourDetailContent from "@/components/tours/TourDetailContent";
 import { tours } from "@/data/tours";
+import { createPageMetadata } from "@/lib/seo";
 
 type TourDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -20,10 +21,11 @@ export async function generateMetadata({ params }: TourDetailPageProps) {
     return { title: "Tour Not Found" };
   }
 
-  return {
+  return createPageMetadata({
     title: tour.title,
     description: tour.description,
-  };
+    path: `/tours/${tour.slug}`,
+  });
 }
 
 export default async function TourDetailPage({

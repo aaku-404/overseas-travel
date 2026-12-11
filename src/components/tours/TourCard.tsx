@@ -21,7 +21,7 @@ export default function TourCard({ tour, priority = false }: TourCardProps) {
     <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
       <Link
         href={`/tours/${tour.slug}`}
-        className="relative block aspect-[4/3] overflow-hidden bg-slate-200"
+        className="relative block aspect-[3/2] overflow-hidden bg-slate-200"
         aria-label={`${translate(locale, "details")}: ${tour.title}`}
       >
         <Image
@@ -38,26 +38,26 @@ export default function TourCard({ tour, priority = false }: TourCardProps) {
         </span>
       </Link>
 
-      <div className="p-5">
+      <div className="p-4">
         <div className="flex items-center gap-1.5 text-sm text-slate-500">
           <MapPin className="size-4 shrink-0 text-coral" />
           <span>{tour.destination}</span>
         </div>
 
-        <h3 className="mt-3 text-lg font-bold text-navy transition group-hover:text-coral">
+        <h3 className="mt-2 text-base font-bold text-navy transition group-hover:text-coral">
           <Link href={`/tours/${tour.slug}`}>{tour.title}</Link>
         </h3>
 
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
+        <p className="mt-1.5 line-clamp-2 text-sm leading-5 text-slate-600">
           {tour.description}
         </p>
 
-        <div className="mt-4 flex items-start gap-2 border-t border-slate-100 pt-4 text-sm text-slate-500">
+        <div className="mt-3 flex items-start gap-2 border-t border-slate-100 pt-3 text-sm text-slate-500">
           <Clock3 className="mt-0.5 size-4 shrink-0" />
           <span>{tour.duration}</span>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-4">
           <p className="text-xs text-slate-500">
             {translate(locale, "pricePackage")}
           </p>
@@ -69,10 +69,10 @@ export default function TourCard({ tour, priority = false }: TourCardProps) {
           />
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <Link
             href={`/tours/${tour.slug}`}
-            className="inline-flex items-center justify-center gap-1 rounded-lg bg-navy px-3 py-3 text-sm font-semibold !text-white transition hover:bg-navy-light"
+            className="inline-flex items-center justify-center gap-1 rounded-lg bg-navy px-2.5 py-2.5 text-xs font-semibold !text-white transition hover:bg-navy-light"
           >
             {translate(locale, "details")}
             <ArrowRight className="size-4" />
@@ -82,12 +82,13 @@ export default function TourCard({ tour, priority = false }: TourCardProps) {
             href={getWhatsAppUrl(
               `Hello, I would like details about ${tour.title}, including itinerary, available dates, and package pricing.`,
             )}
+            aria-label={`${translate(locale, "enquire")} on WhatsApp: ${tour.title}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1 rounded-lg bg-coral px-3 py-3 text-sm font-semibold !text-white transition hover:opacity-90"
+            className="inline-flex items-center justify-center gap-1 rounded-lg bg-coral px-2.5 py-2.5 text-xs font-semibold !text-white transition hover:opacity-90"
           >
             <MessageCircle className="size-4" />
-            {translate(locale, "enquire")} on WhatsApp
+            WhatsApp
           </a>
         </div>
       </div>

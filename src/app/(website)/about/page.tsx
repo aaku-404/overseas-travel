@@ -6,12 +6,14 @@ import {
   MapPinned,
   ShieldCheck,
 } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "About Us",
   description:
-    "Learn about our approach to Himalayan travel planning, trekking, holidays, and pilgrimage journeys.",
-};
+    "Learn about Overseas Travel Assistance and how our team helps travelers explore Himalayan trekking, holidays and pilgrimage journeys.",
+  path: "/about",
+});
 
 const principles = [
   {
